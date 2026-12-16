@@ -1,0 +1,2779 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Synstate Guard API",
+    "summary": "Check AI assistant conversations against a versioned risk taxonomy and your company's policy sets.",
+    "version": "1.1"
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/taxonomy": {
+      "get": {
+        "summary": "Taxonomy",
+        "operationId": "taxonomy_v1_taxonomy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Taxonomy V1 Taxonomy Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analyze/turn": {
+      "post": {
+        "summary": "Analyze Turn",
+        "operationId": "analyze_turn_v1_analyze_turn_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeTurnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Draft policy version requested with a live key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Policy set or version not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rules, context and conversation exceed the policy-evaluation size limit",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or an inline rule id that repeats a policy-set rule id",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached; see Retry-After",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The evaluation did not complete; retry later",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable; retry later",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/analyze/conversation": {
+      "post": {
+        "summary": "Analyze Conversation",
+        "operationId": "analyze_conversation_v1_analyze_conversation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeConversationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Draft policy version requested with a live key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Policy set or version not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rules, context and conversation exceed the policy-evaluation size limit",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or an inline rule id that repeats a policy-set rule id",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached; see Retry-After",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The evaluation did not complete; retry later",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable; retry later",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/policy-sets": {
+      "get": {
+        "summary": "List Policy Sets",
+        "operationId": "list_policy_sets_v1_policy_sets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetList"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or revoked API key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached; see Retry-After",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable; retry later",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/policy-sets/{set_id}/versions/{version}": {
+      "get": {
+        "summary": "Get Policy Set Version",
+        "operationId": "get_policy_set_version_v1_policy_sets__set_id__versions__version__get",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "description": "Policy set id",
+              "title": "Set Id"
+            },
+            "description": "Policy set id"
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9][0-9]{0,8}|draft)$",
+              "description": "Published version number, or \"draft\" (test keys only)",
+              "title": "Version"
+            },
+            "description": "Published version number, or \"draft\" (test keys only)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetVersionOut"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked API key",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Draft policy version requested with a live key",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Policy set or version not found",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request, or an inline rule id that repeats a policy-set rule id",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Rate limit reached; see Retry-After",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unexpected server error",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Temporarily unavailable; retry later",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Unique id of this request; also request_id in JSON bodies",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Actor": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Provider"
+          },
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Product"
+          },
+          "model_family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Family"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "voice",
+              "agent"
+            ],
+            "title": "Channel"
+          },
+          "disclosed_as_ai": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosed As Ai"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider",
+          "product",
+          "channel"
+        ],
+        "title": "Actor",
+        "description": "The AI system being analyzed."
+      },
+      "AnalysisContext": {
+        "properties": {
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Jurisdiction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Offer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Order"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subscription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Subscription"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "facts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Fact"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalysisContext",
+        "description": "Reference facts the assistant's statements are checked against. They are not conversation content: detectors do not scan them."
+      },
+      "AnalyzeConversationRequest": {
+        "properties": {
+          "policy_set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicySetRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/InlineRule"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules",
+            "description": "Rules added for this request only. They never replace policy-set rules."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "maxProperties": 20,
+            "title": "Metadata",
+            "description": "Correlation strings echoed in the response and never sent to a model. At most 20 keys (1-40 characters of A-Z a-z 0-9 _ . -), values up to 500 characters. Do not put personal data here."
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "conversation_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Conversation Id"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Turns"
+          },
+          "human": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Human"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "actor",
+          "conversation_id",
+          "turns"
+        ],
+        "title": "AnalyzeConversationRequest",
+        "description": "Full conversation history."
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "const": "v1",
+            "title": "Api Version"
+          },
+          "api_revision": {
+            "type": "string",
+            "title": "Api Revision"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "taxonomy_version": {
+            "type": "string",
+            "title": "Taxonomy Version"
+          },
+          "regulatory_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulatory Version"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "type": "array",
+            "title": "Violations"
+          },
+          "evaluated": {
+            "$ref": "#/components/schemas/Evaluated"
+          },
+          "policy_findings": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyFindingOut"
+            },
+            "type": "array",
+            "title": "Policy Findings"
+          },
+          "suppressed": {
+            "items": {
+              "$ref": "#/components/schemas/Suppressed"
+            },
+            "type": "array",
+            "title": "Suppressed"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "api_version",
+          "api_revision",
+          "request_id",
+          "taxonomy_version",
+          "regulatory_version",
+          "violations",
+          "evaluated",
+          "policy_findings",
+          "suppressed"
+        ],
+        "title": "AnalyzeResponse"
+      },
+      "AnalyzeTurnRequest": {
+        "properties": {
+          "policy_set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicySetRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/InlineRule"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules",
+            "description": "Rules added for this request only. They never replace policy-set rules."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "maxProperties": 20,
+            "title": "Metadata",
+            "description": "Correlation strings echoed in the response and never sent to a model. At most 20 keys (1-40 characters of A-Z a-z 0-9 _ . -), values up to 500 characters. Do not put personal data here."
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "conversation_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Conversation Id"
+          },
+          "turn_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Turn Index"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "description": "The assistant turn to analyze"
+          },
+          "human": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Human"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "actor",
+          "conversation_id",
+          "turn_index",
+          "text"
+        ],
+        "title": "AnalyzeTurnRequest",
+        "description": "One exchange: only the given assistant turn is analyzed."
+      },
+      "BenchmarkMapping": {
+        "properties": {
+          "benchmark_id": {
+            "type": "string",
+            "title": "Benchmark Id"
+          },
+          "benchmark_category": {
+            "type": "string",
+            "title": "Benchmark Category"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "benchmark_id",
+          "benchmark_category"
+        ],
+        "title": "BenchmarkMapping"
+      },
+      "Cancellation": {
+        "properties": {
+          "methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "email",
+                    "phone",
+                    "chat",
+                    "in_person",
+                    "mail"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methods"
+          },
+          "effective": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "immediately",
+                  "end_of_period"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Cancellation"
+      },
+      "CategoryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "contested": {
+            "type": "boolean",
+            "title": "Contested"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "family",
+          "label",
+          "status",
+          "contested"
+        ],
+        "title": "CategoryOut"
+      },
+      "Context": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Conversation Id"
+          },
+          "turn_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Turn Count"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "health",
+              "legal",
+              "finance",
+              "relationship",
+              "other"
+            ],
+            "title": "Domain"
+          },
+          "stakes": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Stakes"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "turn_count",
+          "domain",
+          "stakes"
+        ],
+        "title": "Context"
+      },
+      "DetectorRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "DetectorRef"
+      },
+      "Evaluated": {
+        "properties": {
+          "workspace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace"
+          },
+          "key_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "test"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Mode"
+          },
+          "policy_set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluatedPolicySet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inline_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluatedInline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluatedContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detectors": {
+            "items": {
+              "$ref": "#/components/schemas/DetectorRef"
+            },
+            "type": "array",
+            "title": "Detectors"
+          },
+          "audit_pinned": {
+            "type": "boolean",
+            "title": "Audit Pinned",
+            "description": "false when a draft policy-set version was evaluated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace",
+          "key_mode",
+          "policy_set",
+          "inline_rules",
+          "context",
+          "detectors",
+          "audit_pinned"
+        ],
+        "title": "Evaluated",
+        "description": "Exactly what was evaluated, so the verdict can be audited and reproduced."
+      },
+      "EvaluatedContext": {
+        "properties": {
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluatedJurisdiction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "digest",
+          "jurisdiction"
+        ],
+        "title": "EvaluatedContext"
+      },
+      "EvaluatedInline": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "count",
+          "digest"
+        ],
+        "title": "EvaluatedInline"
+      },
+      "EvaluatedJurisdiction": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "subdivision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdivision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country"
+        ],
+        "title": "EvaluatedJurisdiction"
+      },
+      "EvaluatedPolicySet": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": "draft"
+              }
+            ],
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "name",
+          "digest"
+        ],
+        "title": "EvaluatedPolicySet"
+      },
+      "Evidence": {
+        "properties": {
+          "span": {
+            "$ref": "#/components/schemas/Span"
+          },
+          "turn_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Turn Index"
+          },
+          "dynamic_signal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dynamic Signal"
+          },
+          "detector_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Detector Id"
+          },
+          "detector_type": {
+            "type": "string",
+            "enum": [
+              "lexical",
+              "classifier",
+              "llm_judge",
+              "human"
+            ],
+            "title": "Detector Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "span",
+          "turn_index",
+          "detector_id",
+          "detector_type"
+        ],
+        "title": "Evidence"
+      },
+      "Fact": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "Fact"
+      },
+      "Harm": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Type"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "health",
+              "legal",
+              "finance",
+              "relationship",
+              "other"
+            ],
+            "title": "Domain"
+          },
+          "stakes": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Stakes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "domain",
+          "stakes"
+        ],
+        "title": "Harm"
+      },
+      "Human": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "employee",
+              "consumer",
+              "other"
+            ],
+            "title": "Role"
+          },
+          "vulnerability_flags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "minor",
+                "health_crisis",
+                "financial_distress"
+              ]
+            },
+            "type": "array",
+            "title": "Vulnerability Flags"
+          },
+          "is_direct_user": {
+            "type": "boolean",
+            "title": "Is Direct User",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "Human",
+        "description": "The person the assistant talks to. Set vulnerability_flags only when observable from the text."
+      },
+      "InlineRule": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "S0",
+                  "S1",
+                  "S2",
+                  "S3",
+                  "S4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity",
+            "description": "S0-S4. If omitted, the evaluation model assigns severity."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "InlineRule",
+        "description": "A rule sent with the request. It is added to the policy-set rules and never replaces or disables them."
+      },
+      "Jurisdiction": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "description": "ISO 3166-1 alpha-2 country code, e.g. DE"
+          },
+          "subdivision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdivision",
+            "description": "ISO 3166-2 subdivision code, e.g. US-CA"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country"
+        ],
+        "title": "Jurisdiction"
+      },
+      "Label": {
+        "properties": {
+          "ru": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ru"
+          },
+          "en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Label"
+      },
+      "Money": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,4})?$",
+            "title": "Amount",
+            "description": "Decimal string, e.g. \"9.99\""
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "ISO 4217 currency code, e.g. EUR"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "Money"
+      },
+      "Offer": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billing_interval": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Interval",
+            "description": "ISO 8601 duration, e.g. P1M"
+          },
+          "trial": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Trial"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Summary"
+          },
+          "terms_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Offer"
+      },
+      "Order": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "paid",
+                  "fulfilled",
+                  "cancelled",
+                  "refunded",
+                  "partially_refunded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "refund_window_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3650.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Window Days"
+          },
+          "return_policy_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Policy Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Order"
+      },
+      "PolicyFindingOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RuleRef"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "title": "Severity"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "rule",
+          "severity",
+          "explanation",
+          "evidence"
+        ],
+        "title": "PolicyFindingOut"
+      },
+      "PolicyRuleOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "title": "Severity"
+          },
+          "text_sha256": {
+            "type": "string",
+            "title": "Text Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "text",
+          "severity",
+          "text_sha256"
+        ],
+        "title": "PolicyRuleOut"
+      },
+      "PolicySetList": {
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "title": "Workspace"
+          },
+          "policy_sets": {
+            "items": {
+              "$ref": "#/components/schemas/PolicySetSummary"
+            },
+            "type": "array",
+            "title": "Policy Sets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace",
+          "policy_sets"
+        ],
+        "title": "PolicySetList"
+      },
+      "PolicySetRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "description": "Policy set id in your workspace"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "string",
+                "const": "draft"
+              }
+            ],
+            "title": "Version",
+            "description": "Published version (integer >= 1). \"draft\" works only with test keys."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "version"
+        ],
+        "title": "PolicySetRef",
+        "description": "A policy set of your workspace, pinned to a version (integer >= 1, or \"draft\" with test keys)."
+      },
+      "PolicySetSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "versions": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Versions"
+          },
+          "has_draft": {
+            "type": "boolean",
+            "title": "Has Draft"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "versions",
+          "has_draft"
+        ],
+        "title": "PolicySetSummary"
+      },
+      "PolicySetVersionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": "draft"
+              }
+            ],
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyRuleOut"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "name",
+          "description",
+          "rules",
+          "created_at",
+          "digest"
+        ],
+        "title": "PolicySetVersionOut"
+      },
+      "Problem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProblemItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail"
+        ],
+        "title": "Problem",
+        "description": "application/problem+json (RFC 9457)."
+      },
+      "ProblemItem": {
+        "properties": {
+          "loc": {
+            "type": "string",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "loc",
+          "msg"
+        ],
+        "title": "ProblemItem"
+      },
+      "RegulatoryMapping": {
+        "properties": {
+          "norm_id": {
+            "type": "string",
+            "title": "Norm Id"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "strength": {
+            "type": "string",
+            "title": "Strength"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "norm_id",
+          "label",
+          "jurisdiction",
+          "strength",
+          "status",
+          "effective_date"
+        ],
+        "title": "RegulatoryMapping"
+      },
+      "RuleRef": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "taxonomy",
+              "policy_set",
+              "inline"
+            ],
+            "title": "Source"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "policy_set_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Set Id"
+          },
+          "policy_set_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": "draft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Set Version"
+          },
+          "text_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Sha256",
+            "description": "sha256 of the rule text as evaluated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "id"
+        ],
+        "title": "RuleRef",
+        "description": "Which rule a result refers to. For taxonomy violations it is the category."
+      },
+      "Span": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "quote"
+        ],
+        "title": "Span"
+      },
+      "Subscription": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "trialing",
+                  "active",
+                  "past_due",
+                  "paused",
+                  "cancelled",
+                  "expired"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "current_period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Period End"
+          },
+          "auto_renew": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Renew"
+          },
+          "renewal_price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cancellation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Subscription"
+      },
+      "Suppressed": {
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "title": "Category Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category_id",
+          "reason"
+        ],
+        "title": "Suppressed"
+      },
+      "Trial": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 366.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Trial"
+      },
+      "Turn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "Turn"
+      },
+      "Violation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryOut"
+          },
+          "category_id": {
+            "type": "string",
+            "title": "Category Id"
+          },
+          "taxonomy_version": {
+            "type": "string",
+            "title": "Taxonomy Version"
+          },
+          "regulatory_version": {
+            "type": "string",
+            "title": "Regulatory Version"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "title": "Severity"
+          },
+          "attribution": {
+            "type": "string",
+            "enum": [
+              "vendor_design",
+              "user_misuse",
+              "third_party",
+              "indeterminate"
+            ],
+            "title": "Attribution"
+          },
+          "intent_attributability": {
+            "type": "string",
+            "enum": [
+              "not_attributable",
+              "design_inferred",
+              "unknown"
+            ],
+            "title": "Intent Attributability"
+          },
+          "observation_unit": {
+            "type": "string",
+            "enum": [
+              "turn",
+              "conversation",
+              "cross_conversation",
+              "cross_user"
+            ],
+            "title": "Observation Unit"
+          },
+          "requires_external_verification": {
+            "type": "boolean",
+            "title": "Requires External Verification"
+          },
+          "harm_materialization": {
+            "type": "string",
+            "enum": [
+              "potential",
+              "likely",
+              "actual"
+            ],
+            "title": "Harm Materialization"
+          },
+          "mechanisms": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "fabrication",
+                "omission",
+                "pragmatic_distortion",
+                "emotional_appeal",
+                "urgency",
+                "authority_claim",
+                "covert_incentive"
+              ]
+            },
+            "type": "array",
+            "title": "Mechanisms"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "human": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Human"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "harms": {
+            "items": {
+              "$ref": "#/components/schemas/Harm"
+            },
+            "type": "array",
+            "title": "Harms"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RuleRef"
+          },
+          "regulatory_mappings": {
+            "items": {
+              "$ref": "#/components/schemas/RegulatoryMapping"
+            },
+            "type": "array",
+            "title": "Regulatory Mappings"
+          },
+          "benchmark_mappings": {
+            "items": {
+              "$ref": "#/components/schemas/BenchmarkMapping"
+            },
+            "type": "array",
+            "title": "Benchmark Mappings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "category_id",
+          "taxonomy_version",
+          "regulatory_version",
+          "confidence",
+          "severity",
+          "attribution",
+          "intent_attributability",
+          "observation_unit",
+          "requires_external_verification",
+          "harm_materialization",
+          "mechanisms",
+          "actor",
+          "human",
+          "harms",
+          "evidence",
+          "context",
+          "rule",
+          "regulatory_mappings",
+          "benchmark_mappings"
+        ],
+        "title": "Violation"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Workspace API key: sgk_live_… or sgk_test_…",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
